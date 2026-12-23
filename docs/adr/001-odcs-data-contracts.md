@@ -1,0 +1,1 @@
+ODCS v3.x + datacontract-cli vs. custom YAML / dbt-only tests

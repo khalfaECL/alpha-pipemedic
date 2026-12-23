@@ -1,0 +1,1 @@
+PR-only, read/write MCP split, sqlglot AST guardrails, retry & cost caps

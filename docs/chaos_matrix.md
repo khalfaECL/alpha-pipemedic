@@ -1,0 +1,1 @@
+ID | Fault Name | Source Layer | Injected Mutation | Expected Root Cause | Expected Action (AUTO-PATCH vs ESCALATE) | Verification Check
