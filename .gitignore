@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.Python
+
+# Virtual environments & uv
+.venv/
+venv/
+env/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*-credentials.json
+gcp-key*.json
+
+# Testing, linting & typechecking caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local databases & warehouse state
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.db
+
+# dbt artifacts & packages
+data_platform/target/
+data_platform/dbt_packages/
+data_platform/logs/
+**/profiles.yml
+!**/profiles.yml.example
+
+# OpenLineage / local eval outputs
+chaos/results/
+*.jsonl
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Node / UI
+ui/node_modules/
+ui/dist/
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
