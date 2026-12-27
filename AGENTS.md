@@ -69,5 +69,6 @@ ui/ (thin operator dashboard — ONLY after core works)
 - **Sprint 5:** "Production Cloud" — `Terraform` GCP deploy + CI/CD + architecture diagram + 2–3 min demo video + README + pitch deck.
 
 ## 5. Session State Tracking
-- Current checkpoint: **Sprint 0 complete/in review** — inspect `docs/prd.md`, `docs/adr/`, `docs/chaos_matrix.md`, and `pyproject.toml` in this repo first.
+- Current checkpoint: **Sprint 0 complete — ready for PR review & merge (`docs/sprint-0-foundation` → `main`)**. Read `docs/progress.md` first when starting the next session.
+- Next milestone: **Sprint 1 ("The Patient")** — install `uv` + Python `3.12`, generate `uv.lock`, then build deterministic ERP/CRM/Orders generator, 6 `ODCS v3.2.0` contracts, `dbt Core` on `DuckDB`, JSONL `OpenLineage`, and Fault Injector CLI (`C01`–`C12`).
 - Keep `docs/progress.md` updated at the end of each milestone with: done, decisions made, blockers, and next step.
