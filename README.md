@@ -101,6 +101,6 @@ PipeMedic builds on peer reviewed research, open industry standards, and lessons
 
 ## Current Status
 
-The project is in **Sprint 0 (Conception and Foundation)**. The initial concept, product scope, and draft requirements live in [docs/prd.md](docs/prd.md), alongside early placeholders for architecture decision records in [docs/adr/](docs/adr/) and fault scenarios in [docs/chaos_matrix.md](docs/chaos_matrix.md).
+The project has completed **Sprint 0 (Conception and Foundation)** on the foundation branch. The requirements document lives in [docs/prd.md](docs/prd.md), four architecture decision records live in [docs/adr/](docs/adr/), system trust boundaries and dual engine adapters are documented in [docs/architecture.md](docs/architecture.md), twelve fault injection scenarios are defined in [docs/chaos_matrix.md](docs/chaos_matrix.md), and milestone tracking lives in [docs/progress.md](docs/progress.md).
 
-Next milestones focus on completing the decision records, finalizing the twelve fault injection scenarios, and establishing the local development baseline before building the synthetic data platform in Sprint 1.
+The next milestone is **Sprint 1**, which builds the synthetic enterprise data platform, executable contracts, transformation layers, lineage output, and fault injector locally at zero cloud cost.
