@@ -69,6 +69,6 @@ ui/ (thin operator dashboard — ONLY after core works)
 - **Sprint 5:** "Production Cloud" — `Terraform` GCP deploy + CI/CD + architecture diagram + 2–3 min demo video + README + pitch deck.
 
 ## 5. Session State Tracking
-- Current checkpoint: **Sprint 4 complete ("The Cockpit") — verified locally (`feat/sprint-4-cockpit-ui`, `24/24 pytest`, `mypy --strict` & `ruff` green)**. Read `docs/progress.md` first when starting the next session.
-- Next milestone: **Sprint 5 ("Production Cloud")** — merge `feat/sprint-4-cockpit-ui` → `main`, then build `BigQueryAdapter` (`--dry_run`), `Dockerfile`, `infra/terraform/` (GCP least-privilege IaC with teardown), live demo polish, and final README/pitch deck.
+- Current checkpoint: **All 6 sprints (0–5) complete & verified locally (`feat/sprint-5-cloud-and-launch`, `28/28 pytest`, `mypy --strict`, `ruff`, 12-scenario eval gate `PASS`, `$0.00` cloud spend)**. Read `docs/progress.md` first when starting the next session.
+- Optional next steps: Merge `feat/sprint-5-cloud-and-launch` → `main`; when ready for live cloud demo, run `make tf-apply` (billing ON briefly) → record 2–3 min demo → run `make destroy`; optionally add a live API `LLMAdapter` to benchmark real models.
 - Keep `docs/progress.md` updated at the end of each milestone with: done, decisions made, blockers, and next step.
