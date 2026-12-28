@@ -99,8 +99,23 @@ PipeMedic builds on peer reviewed research, open industry standards, and lessons
 * *Specification gaming: the flip side of AI ingenuity* ([Google DeepMind](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/), Krakovna et al.): Documents how optimizing a literal metric violates human intent, directly inspiring the false fix traps inside PipeMedic evaluation.
 * *OpenTelemetry GenAI Semantic Conventions* ([CNCF repository](https://github.com/open-telemetry/semantic-conventions-genai), CNCF): Standardizes tracing for agent runs, token consumption, and tool invocations.
 
+## Quick Start
+
+Run the full local verification suite and launch the operator cockpit at zero cloud cost:
+
+```text
+uv python install 3.12
+uv sync --extra dev --extra dbt --extra agent --extra otel
+uv run pipemedic generate
+uv run pipemedic load
+uv run dbt build --project-dir data_platform --profiles-dir data_platform
+uv run pipemedic lineage
+uv run pipemedic eval --fail-on-gate
+uv run pipemedic cockpit
+```
+
 ## Current Status
 
-Sprints 0 through 4 are complete and verified locally at zero cloud cost. The requirements live in [docs/prd.md](docs/prd.md), four architecture decision records live in [docs/adr/](docs/adr/), trust boundaries are documented in [docs/architecture.md](docs/architecture.md), and the twelve fault scenarios are defined in [docs/chaos_matrix.md](docs/chaos_matrix.md). The synthetic data platform, executable contracts, analytical models, runtime lineage emitter, fault injector, safety guardrails, separated read only and sandbox tool servers, bounded human in the loop workflow, OpenTelemetry tracing, automated twelve scenario evaluation runner, continuous integration pipeline, and local operator cockpit dashboard all pass verification. Detailed progress notes live in [docs/progress.md](docs/progress.md).
+Sprints 0 through 5 are complete and verified locally at zero cloud cost. The requirements live in [docs/prd.md](docs/prd.md), four architecture decision records live in [docs/adr/](docs/adr/), trust boundaries are documented in [docs/architecture.md](docs/architecture.md), and the twelve fault scenarios are defined in [docs/chaos_matrix.md](docs/chaos_matrix.md). The synthetic data platform, executable contracts, analytical models, runtime lineage emitter, fault injector, deterministic safety guardrails, separated read only and sandbox tool servers, bounded human in the loop workflow, OpenTelemetry tracing, automated twelve scenario evaluation runner, continuous integration pipeline, local operator cockpit dashboard, BigQuery adapter, container packaging, and least privilege Terraform infrastructure definitions are all in place. Detailed progress notes live in [docs/progress.md](docs/progress.md).
 
-The next milestone is **Sprint 5**, which adds the cloud warehouse adapter, container packaging, Terraform infrastructure definitions with least privilege access control, and final launch materials.
+Cloud billing remains turned off by default. Optional next steps are deploying a temporary live cloud demonstration followed by clean teardown, and comparing a live language model provider against the deterministic evaluation baseline.

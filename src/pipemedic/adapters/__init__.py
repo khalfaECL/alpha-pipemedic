@@ -8,10 +8,12 @@ from pipemedic.adapters.base import (
     TableStats,
     WarehouseAdapter,
 )
+from pipemedic.adapters.bigquery_adapter import BigQueryAdapter
 from pipemedic.adapters.duckdb_adapter import DuckDBAdapter
 from pipemedic.adapters.llm_adapter import ReplayLLMAdapter
 
 __all__ = [
+    "BigQueryAdapter",
     "BuildResult",
     "ColumnMeta",
     "CostEstimate",
