@@ -53,6 +53,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_eval.add_argument("--fail-on-gate", action="store_true")
 
+    p_ui = sub.add_parser("cockpit", help="Launch the local operator Cockpit UI")
+    p_ui.add_argument("--host", default="127.0.0.1")
+    p_ui.add_argument("--port", type=int, default=8765)
+
     args = parser.parse_args(argv)
 
     if args.cmd == "generate":
@@ -97,6 +101,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Report written -> {args.out_dir / 'eval_report.md'}")
         if args.fail_on_gate and not report.gate_passed:
             return 1
+        return 0
+
+    if args.cmd == "cockpit":
+        import uvicorn
+
+        print(f"Launching PipeMedic Cockpit at http://{args.host}:{args.port}")
+        uvicorn.run("ui.app:app", host=args.host, port=args.port, reload=False)
         return 0
 
     return 1

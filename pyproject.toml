@@ -48,7 +48,7 @@ otel = [
 pipemedic = "pipemedic.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pipemedic", "chaos"]
+packages = ["src/pipemedic", "chaos", "ui"]
 
 [tool.ruff]
 target-version = "py312"

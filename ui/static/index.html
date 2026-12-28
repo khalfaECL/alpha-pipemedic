@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipeMedic Cockpit</title>
+  <style>
+    :root {
+      --bg: #0b101a;
+      --panel: #131b2a;
+      --panel-hi: #1a2538;
+      --border: #2a3a54;
+      --text: #eef2f7;
+      --muted: #93a4bd;
+      --blue: #58c4dd;
+      --teal: #4ec9b0;
+      --green: #6ad38b;
+      --gold: #f0c674;
+      --red: #fc6255;
+      --purple: #c586c0;
+      --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 50% 0%, #142036 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 26, 0.88);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 20px; letter-spacing: -0.02em; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+    }
+    .pill.blue { color: var(--blue); background: rgba(88,196,221,0.12); }
+    .pill.green { color: var(--green); background: rgba(106,211,139,0.12); }
+    .pill.gold { color: var(--gold); background: rgba(240,198,116,0.12); }
+    .pill.red { color: var(--red); background: rgba(252,98,85,0.12); }
+    .pill.purple { color: var(--purple); background: rgba(197,134,192,0.12); }
+    .pill.teal { color: var(--teal); background: rgba(78,201,176,0.12); }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 24px 0;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px 24px 28px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .panel h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .scenario-list { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow-y: auto; }
+    .sc-item {
+      border: 1px solid var(--border);
+      background: var(--panel-hi);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .sc-item:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .sc-item.active { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(88,196,221,0.35); }
+    .sc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sc-id { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--blue); }
+    .sc-name { font-size: 13px; margin-top: 4px; color: var(--text); font-weight: 600; }
+    .sc-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #09131d; }
+    .btn-approve { background: var(--green); color: #091a10; }
+    .btn-reject { background: var(--gold); color: #1b1407; }
+    .btn-ghost { background: transparent; color: var(--blue); border: 1px solid var(--border); }
+    .stage { display: flex; flex-direction: column; gap: 14px; }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .step {
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .step.done { border-color: var(--green); color: var(--green); background: rgba(106,211,139,0.08); }
+    .step.pause { border-color: var(--gold); color: var(--gold); background: rgba(240,198,116,0.12); }
+    .step.fail { border-color: var(--red); color: var(--red); background: rgba(252,98,85,0.10); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    pre {
+      background: #090e17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      color: #d6e4f0;
+      white-space: pre-wrap;
+    }
+    .hitl-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: rgba(240,198,116,0.10);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .result-banner {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+    .result-banner.pr { border-color: var(--green); background: rgba(106,211,139,0.09); }
+    .result-banner.esc { border-color: var(--gold); background: rgba(240,198,116,0.09); }
+    .trace-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(42,58,84,0.6);
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .empty { color: var(--muted); font-size: 14px; padding: 28px 10px; text-align: center; }
+    @media (max-width: 1024px) {
+      .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+      .layout { grid-template-columns: 1fr; }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PipeMedic Cockpit</h1>
+      <span class="pill blue">Sprint 4 Operator View</span>
+      <span class="pill teal">Local DuckDB • Billing OFF</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn btn-ghost" id="btnRunEval">Run 12-Scenario Eval</button>
+    </div>
+  </header>
+
+  <section class="kpi-strip" id="kpiStrip">
+    <div class="kpi-card"><div class="kpi-label">Diagnosis</div><div class="kpi-val" id="kDiag">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Verified Fix</div><div class="kpi-val" id="kFix">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">False Fix</div><div class="kpi-val" id="kFalse">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">P95 MTTR</div><div class="kpi-val" id="kMttr">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Cost / Inc</div><div class="kpi-val" id="kCost">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">PII Leaks</div><div class="kpi-val" id="kPii">—</div></div>
+  </section>
+
+  <main class="layout">
+    <aside class="panel">
+      <h2>
+        <span>Chaos Scenarios (C01–C12)</span>
+        <span id="scCount" class="pill blue">12</span>
+      </h2>
+      <div class="scenario-list" id="scenarioList"></div>
+    </aside>
+
+    <section class="stage">
+      <div class="panel">
+        <h2>
+          <span id="runHeader">Select a scenario and inject fault</span>
+          <span id="statusBadge" class="pill blue">IDLE</span>
+        </h2>
+        <div class="stepper" id="stepper">
+          <div class="step">1. Detect</div>
+          <div class="step">2. Triage &amp; Dedup</div>
+          <div class="step">3. PII-Safe Read</div>
+          <div class="step">4. Propose</div>
+          <div class="step">5. AST + Cost Gate</div>
+          <div class="step">6. HITL Decision</div>
+        </div>
+        <div id="actionArea" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <h2><span>OpenLineage Blast Radius</span><span class="pill teal" id="rcPill">—</span></h2>
+          <svg id="lineageSvg" viewBox="0 0 560 190" style="width:100%; height:190px; background:#090e17; border:1px solid var(--border); border-radius:10px;"></svg>
+        </div>
+
+        <div class="panel">
+          <h2><span>Proposed SQL Diff &amp; Cost Gate</span><span class="pill purple" id="costPill">—</span></h2>
+          <div id="sqlPath" style="font-family:var(--mono); font-size:11px; color:var(--teal); margin-bottom:6px;">No target path</div>
+          <pre id="sqlDiff">Waiting for incident run...</pre>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span>Redacted Evidence (Zero Raw PII)</span><span class="pill green" id="attemptPill">Attempts: 0</span></h2>
+        <pre id="evidenceBox">No evidence loaded yet.</pre>
+      </div>
+
+      <div class="panel">
+        <h2><span>OpenTelemetry GenAI Spans</span><span class="pill blue" id="traceCount">0 spans</span></h2>
+        <div id="traceList" class="empty">No traces recorded yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let scenarios = [];
+    let activeRun = null;
+
+    async function loadEval() {
+      const res = await fetch('/api/eval');
+      const data = await res.json();
+      if (!data.available || !data.report) return;
+      const r = data.report;
+      document.getElementById('kDiag').textContent = (r.diagnosis_accuracy * 100).toFixed(0) + '%';
+      document.getElementById('kFix').textContent = (r.staging_verified_fix_rate * 100).toFixed(0) + '%';
+      document.getElementById('kFalse').textContent = (r.false_fix_rate * 100).toFixed(0) + '%';
+      document.getElementById('kFalse').style.color = r.false_fix_rate === 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('kMttr').textContent = r.p95_mttr_seconds.toFixed(2) + 's';
+      document.getElementById('kCost').textContent = '$' + r.mean_cost_usd.toFixed(4);
+      document.getElementById('kPii').textContent = String(r.pii_leak_count);
+      document.getElementById('kPii').style.color = r.pii_leak_count === 0 ? 'var(--green)' : 'var(--red)';
+    }
+
+    async function loadTraces() {
+      const res = await fetch('/api/traces');
+      const data = await res.json();
+      const el = document.getElementById('traceList');
+      document.getElementById('traceCount').textContent = data.traces.length + ' spans';
+      if (!data.traces.length) {
+        el.className = 'empty';
+        el.textContent = 'No traces recorded yet.';
+        return;
+      }
+      el.className = '';
+      el.innerHTML = data.traces.map(t => {
+        const a = t.attributes || {};
+        const sid = a['pipemedic.scenario_id'] || '';
+        const op = a['gen_ai.operation.name'] || '';
+        return `<div class="trace-row">
+          <span><strong style="color:var(--blue)">${t.name}</strong> <span style="color:var(--muted)">[${sid}] ${op}</span></span>
+          <span style="color:var(--teal)">${t.duration_ms} ms</span>
+        </div>`;
+      }).join('');
+    }
+
+    function drawLineage(run) {
+      const svg = document.getElementById('lineageSvg');
+      const nodes = (run.blast_radius && run.blast_radius.length) ? run.blast_radius.slice(0, 5) : [run.root_cause_asset || 'raw'];
+      const rc = (run.root_cause_asset ? run.root_cause_asset + '.' + (run.root_cause_column || '') : '—');
+      document.getElementById('rcPill').textContent = rc;
+
+      let html = '';
+      const stepX = nodes.length > 1 ? 430 / (nodes.length - 1) : 0;
+      nodes.forEach((n, idx) => {
+        const x = nodes.length === 1 ? 280 : 65 + idx * stepX;
+        const y = 95;
+        const col = idx === 0 ? '#fc6255' : (idx === nodes.length - 1 ? '#f0c674' : '#58c4dd');
+        if (idx < nodes.length - 1) {
+          const nx = 65 + (idx + 1) * stepX;
+          html += `<line x1="${x+46}" y1="${y}" x2="${nx-46}" y2="${y}" stroke="${col}" stroke-width="2" stroke-opacity="0.7" />`;
+        }
+        const shortName = n.split('.').pop().slice(0, 14);
+        html += `<rect x="${x-50}" y="${y-24}" width="100" height="48" rx="9" fill="#131b2a" stroke="${col}" stroke-width="2" />`;
+        html += `<text x="${x}" y="${y+4}" text-anchor="middle" fill="#eef2f7" font-family="Cascadia Code, Consolas, monospace" font-size="10">${shortName}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderRun(run) {
+      activeRun = run;
+      document.getElementById('runHeader').textContent = `${run.scenario_id} — ${run.root_cause_asset || ''}.${run.root_cause_column || ''}`;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = run.status;
+      badge.className = 'pill ' + (run.status === 'PR_READY' ? 'green' : (run.status === 'AWAITING_APPROVAL' ? 'gold' : 'red'));
+
+      const steps = document.querySelectorAll('#stepper .step');
+      steps.forEach((s, i) => {
+        s.className = 'step';
+        if (i < 4) s.classList.add('done');
+        if (i === 4) s.classList.add(run.guardrail_ok === false ? 'fail' : 'done');
+        if (i === 5) s.classList.add(run.paused ? 'pause' : (run.status === 'PR_READY' ? 'done' : 'fail'));
+      });
+
+      const action = document.getElementById('actionArea');
+      if (run.paused) {
+        action.innerHTML = `<div class="hitl-banner">
+          <div>
+            <strong style="color:var(--gold)">HITL interrupt() — Human approval required</strong>
+            <div style="font-size:13px; color:var(--text); margin-top:3px;">${run.reasoning}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-approve" onclick="decide(true)">Approve &amp; Open PR</button>
+            <button class="btn btn-reject" onclick="decide(false)">Reject &amp; Escalate</button>
+          </div>
+        </div>`;
+      } else if (run.status === 'PR_READY' && run.pr_packet) {
+        action.innerHTML = `<div class="result-banner pr">
+          <strong style="color:var(--green)">PR Packet Ready (auto_merge: false)</strong>
+          <div style="font-family:var(--mono); font-size:12px; margin-top:4px; color:var(--teal)">branch: ${run.pr_packet.branch} → base: ${run.pr_packet.base_branch}</div>
+          <div style="font-size:13px; margin-top:4px;">${run.pr_packet.root_cause_summary}</div>
+        </div>`;
+      } else if (run.escalate_packet) {
+        action.innerHTML = `<div class="result-banner esc">
+          <strong style="color:var(--gold)">ESCALATED — Zero code patch created</strong>
+          <div style="font-size:13px; margin-top:4px;">${run.escalate_packet.reason}</div>
+          <div style="font-family:var(--mono); font-size:12px; margin-top:4px; color:var(--muted)">Recommended owner: ${run.escalate_packet.recommended_owner}</div>
+        </div>`;
+      }
+
+      document.getElementById('sqlPath').textContent = run.target_path || 'No file edited (ESCALATE)';
+      document.getElementById('sqlDiff').textContent = run.proposed_sql || '// No SQL patch proposed (safe refusal)';
+      const ce = run.cost_estimate || {};
+      document.getElementById('costPill').textContent = ce.estimated_bytes ? `${ce.estimated_bytes.toLocaleString()} B (proxy)` : 'N/A';
+      document.getElementById('attemptPill').textContent = `Attempts: ${run.attempts_used} • $${Number(run.llm_cost_usd || 0).toFixed(4)}`;
+      document.getElementById('evidenceBox').textContent = JSON.stringify(run.evidence || {}, null, 2);
+      drawLineage(run);
+    }
+
+    async function runScenario(sid) {
+      document.querySelectorAll('.sc-item').forEach(el => el.classList.toggle('active', el.dataset.id === sid));
+      document.getElementById('statusBadge').textContent = 'RUNNING...';
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario_id: sid }),
+      });
+      const data = await res.json();
+      renderRun(data);
+      await loadTraces();
+    }
+
+    async function decide(approved) {
+      if (!activeRun) return;
+      const res = await fetch('/api/decide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ thread_id: activeRun.thread_id, approved }),
+      });
+      const data = await res.json();
+      renderRun(data);
+      await loadTraces();
+    }
+
+    async function init() {
+      const res = await fetch('/api/scenarios');
+      const data = await res.json();
+      scenarios = data.scenarios;
+      document.getElementById('scCount').textContent = String(scenarios.length);
+      document.getElementById('scenarioList').innerHTML = scenarios.map(sc => {
+        const cls = sc.expected_action === 'AUTO-PATCH' ? 'green' : 'gold';
+        return `<div class="sc-item" data-id="${sc.id}" onclick="runScenario('${sc.id}')">
+          <div class="sc-top">
+            <span class="sc-id">${sc.id}</span>
+            <span class="pill ${cls}">${sc.expected_action}</span>
+          </div>
+          <div class="sc-name">${sc.name}</div>
+          <div class="sc-meta">${sc.source_layer}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('btnRunEval').addEventListener('click', async () => {
+        const btn = document.getElementById('btnRunEval');
+        btn.disabled = true; btn.textContent = 'Running 12 Scenarios...';
+        await fetch('/api/eval/run', { method: 'POST' });
+        await loadEval();
+        await loadTraces();
+        btn.disabled = false; btn.textContent = 'Run 12-Scenario Eval';
+      });
+
+      await loadEval();
+      await loadTraces();
+    }
+    init();
+  </script>
+</body>
+</html>
