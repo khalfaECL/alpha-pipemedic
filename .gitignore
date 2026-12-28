@@ -64,3 +64,8 @@ ui/dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Private local notes & recording scripts (keep local only)
+AGENTS.md
+docs/demo_script.md
+docs/demo_voiceover_script.md

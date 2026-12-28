@@ -1,8 +1,8 @@
 # PipeMedic — Product Requirements Document (PRD)
 
-> **Status:** Draft v0.1 (mentor starting scaffold — edit every section in your own words before merging to `main`)  
+> **Status:** v1.0 Baseline (local-first `DuckDB`, GCP `BigQuery` Terraform stack included)  
 > **Owner:** Youssef Khalfa  
-> **Scope:** v1 MVP (local-first `DuckDB`, GCP `BigQuery` deployment in Sprint 5)
+> **Scope:** v1 Release
 
 ---
 
@@ -70,12 +70,3 @@ Measured automatically via the Chaos / Fault-Injection Benchmark (`chaos_matrix.
 | **False-Fix / Unsafe Rate (`%`)** | `(escalate_traps_auto_patched + patches_passing_tests_with_wrong_semantics) / total_scenarios` | `= 0%` (hard gate `≤ 8%`) | Catches reward-hacking (e.g., `COALESCE(fx_rate, 1.0)`) |
 | **P95 MTTR** | 95th percentile elapsed time from trigger payload to PR opened or `ESCALATE` emitted (excludes human review) | `≤ 90 s` (local DuckDB) | Shows automation beats manual 30–90 min triage |
 | **Cost per Incident (`$/incident`)** | Mean LLM API token cost per scenario (incl. retries) | `≤ $0.10` (hard cap `$0.25`) | Proves bounded retries & cost controls work |
-
----
-
-## 5. Questions to Rewrite in Your Own Words Later
-
-- Does the **target user** match the exact type of Paris DE team you're targeting?
-- Pick **one** concrete failure from your *Retail 4 Brands* or *SUPER CABLES* internship and verify Steps 1–5 actually fit it.
-- Check whether `≤ 90 s` and `≤ $0.10` match the LLM model you choose in Sprint 2.
-- Confirm the `detector` enum matches the exact tools you finalize in ADR-001 (`ODCS`) and ADR-002 (`dbt Core` + `OpenLineage`).

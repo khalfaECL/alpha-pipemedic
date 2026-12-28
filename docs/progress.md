@@ -31,8 +31,7 @@
 - [x] Wired `--llm-provider`, `--model`, and `--base-url` into `pipemedic eval` ([src/pipemedic/cli.py](../src/pipemedic/cli.py), [chaos/eval_runner.py](../chaos/eval_runner.py))
 - [x] Added [tests/test_live_llm_adapter.py](../tests/test_live_llm_adapter.py) (`httpx.MockTransport`, zero API spend) — total **`33/33 pytest`**, `mypy --strict` (`26` files), `ruff` green
 
-### Post-v1 Optional Enhancements (Only When You Want to Deploy or Present)
-1. Merge `feat/sprint-5-cloud-and-launch` → `main` via Pull Request.
-2. **Optional live cloud demo:** Install `terraform` CLI, enable GCP billing temporarily, copy `infra/terraform/terraform.tfvars.example` → `terraform.tfvars`, build/push container, run `make tf-apply`, record a 2–3 min demo video, then run **`make destroy`** immediately.
-3. **Optional live LLM eval:** Add a live API provider implementation of `LLMAdapter` and run `pipemedic eval` to compare real model scores against the CI replay baseline.
-4. **Portfolio polish:** Rewrite [docs/prd.md](prd.md) sections in your own words if submitting publicly, and link the repo + short demo clip in your Paris Data Engineer CDI CV.
+### Post-v1 Optional Enhancements
+1. Merge `feat/live-llm-adapter` into `main` via Pull Request.
+2. **Live Cloud Deployment:** follow `docs/gcp_deploy_runbook.md` to deploy BigQuery, Pub/Sub, Secret Manager, and Cloud Run v2, then tear down with `make destroy` after demonstrations.
+3. **Live LLM Benchmark:** run `pipemedic eval --llm-provider <provider>` to compare live model scores against the deterministic CI replay baseline.
