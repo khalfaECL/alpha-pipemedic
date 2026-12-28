@@ -23,27 +23,27 @@ resource "google_project_service" "apis" {
 
 # --- Isolated Medallion BigQuery Datasets (EU GDPR residency) ---
 resource "google_bigquery_dataset" "raw" {
-  dataset_id                  = var.raw_dataset_id
-  location                    = var.bq_location
-  delete_contents_on_destroy  = true
-  labels                      = var.labels
-  depends_on                  = [google_project_service.apis]
+  dataset_id                 = var.raw_dataset_id
+  location                   = var.bq_location
+  delete_contents_on_destroy = true
+  labels                     = var.labels
+  depends_on                 = [google_project_service.apis]
 }
 
 resource "google_bigquery_dataset" "staging" {
-  dataset_id                  = var.staging_dataset_id
-  location                    = var.bq_location
-  delete_contents_on_destroy  = true
-  labels                      = var.labels
-  depends_on                  = [google_project_service.apis]
+  dataset_id                 = var.staging_dataset_id
+  location                   = var.bq_location
+  delete_contents_on_destroy = true
+  labels                     = var.labels
+  depends_on                 = [google_project_service.apis]
 }
 
 resource "google_bigquery_dataset" "mart" {
-  dataset_id                  = var.mart_dataset_id
-  location                    = var.bq_location
-  delete_contents_on_destroy  = true
-  labels                      = var.labels
-  depends_on                  = [google_project_service.apis]
+  dataset_id                 = var.mart_dataset_id
+  location                   = var.bq_location
+  delete_contents_on_destroy = true
+  labels                     = var.labels
+  depends_on                 = [google_project_service.apis]
 }
 
 # --- Incident Event Bus (Pub/Sub + Dead-Letter Topic) ---

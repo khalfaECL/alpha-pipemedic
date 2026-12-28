@@ -1,5 +1,5 @@
 # Multi-stage lean Cloud Run image for PipeMedic Cockpit (Python 3.12 + uv, non-root).
-FROM ghcr.io/astral-sh/uv:0.5 AS uvbin
+FROM ghcr.io/astral-sh/uv:latest AS uvbin
 
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
