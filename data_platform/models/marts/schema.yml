@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_rev_usd
+    columns:
+      - name: fx_rate_usd
+        tests: [not_null]
+      - name: revenue_usd
+        tests: [not_null]
+
+  - name: fct_revenue
+    columns:
+      - name: invoice_id
+        tests: [unique, not_null]
+      - name: revenue_usd
+        tests: [not_null]
+
+  - name: dim_accounts
+    columns:
+      - name: account_id
+        tests: [unique, not_null]
+
+  - name: mart_exec_kpis
+    columns:
+      - name: kpi_date
+        tests: [unique, not_null]
+      - name: revenue_eur
+        tests: [not_null]
+      - name: revenue_usd
+        tests: [not_null]
