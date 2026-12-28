@@ -69,6 +69,6 @@ ui/ (thin operator dashboard — ONLY after core works)
 - **Sprint 5:** "Production Cloud" — `Terraform` GCP deploy + CI/CD + architecture diagram + 2–3 min demo video + README + pitch deck.
 
 ## 5. Session State Tracking
-- Current checkpoint: **Sprint 2 complete ("The Brain & Hands") — verified locally (`feat/sprint-2-agent-and-mcp`, `18/18 pytest`, `mypy --strict` & `ruff` green)**. Read `docs/progress.md` first when starting the next session.
-- Next milestone: **Sprint 3 ("The Proof")** — merge `feat/sprint-2-agent-and-mcp` → `main`, install `--extra otel`, then build `OpenTelemetry GenAI` tracing, automated 12-scenario Chaos Benchmark runner scoring all 5 KPIs, and `.github/workflows/ci.yml`.
+- Current checkpoint: **Sprint 3 complete ("The Proof") — verified locally (`feat/sprint-3-evals-and-otel`, `20/20 pytest`, `mypy --strict`, `ruff` & 12-scenario eval gate `PASS`)**. Read `docs/progress.md` first when starting the next session.
+- Next milestone: **Sprint 4 ("The Cockpit")** — merge `feat/sprint-3-evals-and-otel` → `main` (confirm GitHub Actions CI green), then build thin operator UI under `ui/` wrapping fault injection, lineage, diff/cost, and HITL PR approval.
 - Keep `docs/progress.md` updated at the end of each milestone with: done, decisions made, blockers, and next step.

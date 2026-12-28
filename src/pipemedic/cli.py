@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from chaos.eval_runner import run_chaos_benchmark
 from chaos.injector import inject_fault, load_scenarios
 
 from pipemedic.config import Settings
@@ -46,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_inj.add_argument("--db", type=Path, default=settings.resolved_duckdb_path())
 
+    p_eval = sub.add_parser("eval", help="Run 12-scenario Chaos Benchmark and score all 5 KPIs")
+    p_eval.add_argument(
+        "--out-dir", type=Path, default=settings.repo_root / "chaos" / "results"
+    )
+    p_eval.add_argument("--fail-on-gate", action="store_true")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "generate":
@@ -72,6 +79,24 @@ def main(argv: list[str] | None = None) -> int:
         inject_fault(sc, args.clean_dir, args.out_dir)
         counts = load_raw_csvs_to_duckdb(args.out_dir, args.db, strict_types=True)
         print(f"Injected {sc.id} ({sc.name}) -> {args.db}: {counts}")
+        return 0
+
+    if args.cmd == "eval":
+        report = run_chaos_benchmark(settings.repo_root, results_dir=args.out_dir)
+        print(
+            f"Chaos Eval ({report.total_scenarios} scenarios): "
+            f"diag={report.diagnosis_accuracy:.1%} "
+            f"fix={report.staging_verified_fix_rate:.1%} "
+            f"false_fix={report.false_fix_rate:.1%} "
+            f"p95={report.p95_mttr_seconds:.3f}s "
+            f"cost=${report.mean_cost_usd:.4f} "
+            f"pii_leaks={report.pii_leak_count} "
+            f"dedup_ok={report.alert_storm_dedup_ok} "
+            f"gate={'PASS' if report.gate_passed else 'FAIL'}"
+        )
+        print(f"Report written -> {args.out_dir / 'eval_report.md'}")
+        if args.fail_on_gate and not report.gate_passed:
+            return 1
         return 0
 
     return 1
