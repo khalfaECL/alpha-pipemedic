@@ -1,0 +1,4 @@
+project_id      = "your-gcp-project-id"
+region          = "europe-west1"
+bq_location     = "EU"
+container_image = "europe-west1-docker.pkg.dev/your-gcp-project-id/pipemedic/cockpit:v0.1.0"
