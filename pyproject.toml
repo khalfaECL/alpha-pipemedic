@@ -65,6 +65,10 @@ mypy_path = "src"
 packages = ["pipemedic"]
 warn_unused_ignores = true
 
+[[tool.mypy.overrides]]
+module = ["google.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
