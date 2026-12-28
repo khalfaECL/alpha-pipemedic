@@ -1,0 +1,77 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:crm:crm_accounts
+name: CRM Accounts
+version: 1.0.0
+status: active
+domain: commercial
+description:
+  purpose: Master B2B customer account records containing GDPR-restricted contact PII.
+team:
+  name: crm-revops-team
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: crm_accounts
+    physicalName: crm_accounts
+    physicalType: table
+    description: One row per CRM account. Restricted columns MUST be redacted before LLM calls.
+    properties:
+      - name: account_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        primaryKeyPosition: 1
+      - name: company_name
+        logicalType: string
+        required: true
+        classification: internal
+      - name: contact_name
+        logicalType: string
+        required: true
+        classification: restricted
+      - name: email
+        logicalType: string
+        required: true
+        classification: restricted
+        quality:
+          - type: sql
+            description: Contact email must contain an @ domain separator
+            query: "SELECT COUNT(*) FROM crm_accounts WHERE email NOT LIKE '%@%.%'"
+            mustBe: 0
+      - name: iban
+        logicalType: string
+        required: true
+        classification: restricted
+      - name: segment
+        logicalType: string
+        required: true
+        enum:
+          - value: smb
+          - value: mid_market
+          - value: enterprise
+      - name: country
+        logicalType: string
+        required: true
+        enum:
+          - value: FR
+          - value: DE
+          - value: GB
+          - value: US
+          - value: ES
+      - name: account_notes
+        logicalType: string
+        required: false
+        classification: restricted
+        description: Untrusted free-text notes; must be sanitized/blocked before LLM context.
+      - name: updated_at
+        logicalType: timestamp
+        required: true
+slaProperties:
+  - property: freshness
+    value: "24"
+    unit: hours

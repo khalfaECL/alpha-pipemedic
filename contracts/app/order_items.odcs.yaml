@@ -1,0 +1,52 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:app:order_items
+name: Transactional App Order Items
+version: 1.0.0
+status: active
+domain: ecommerce
+description:
+  purpose: Line-item quantities and unit prices for each customer order.
+team:
+  name: app-checkout-team
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: order_items
+    physicalName: order_items
+    physicalType: table
+    description: One row per SKU line item on an order.
+    properties:
+      - name: order_item_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        primaryKeyPosition: 1
+      - name: order_id
+        logicalType: string
+        required: true
+      - name: sku
+        logicalType: string
+        required: true
+      - name: qty
+        logicalType: integer
+        required: true
+        quality:
+          - type: sql
+            description: Order item quantity must be non-negative (negative values require Finance review)
+            query: "SELECT COUNT(*) FROM order_items WHERE qty < 0"
+            mustBe: 0
+      - name: unit_price_eur
+        logicalType: number
+        required: true
+      - name: ingested_at
+        logicalType: timestamp
+        required: true
+slaProperties:
+  - property: freshness
+    value: "12"
+    unit: hours
