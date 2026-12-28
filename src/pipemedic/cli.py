@@ -7,6 +7,11 @@ from pathlib import Path
 from chaos.eval_runner import run_chaos_benchmark
 from chaos.injector import inject_fault, load_scenarios
 
+from pipemedic.adapters import (
+    LLMProviderName,
+    build_llm_adapter,
+    default_model_for_provider,
+)
 from pipemedic.config import Settings
 from pipemedic.data_gen import generate_patient_data
 from pipemedic.lineage import emit_openlineage_from_dbt
@@ -52,6 +57,13 @@ def main(argv: list[str] | None = None) -> int:
         "--out-dir", type=Path, default=settings.repo_root / "chaos" / "results"
     )
     p_eval.add_argument("--fail-on-gate", action="store_true")
+    p_eval.add_argument(
+        "--llm-provider",
+        choices=["replay", "anthropic", "openai", "ollama", "gemini"],
+        default="replay",
+    )
+    p_eval.add_argument("--model", default=None)
+    p_eval.add_argument("--base-url", default=None)
 
     p_ui = sub.add_parser("cockpit", help="Launch the local operator Cockpit UI")
     p_ui.add_argument("--host", default="127.0.0.1")
@@ -86,9 +98,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "eval":
-        report = run_chaos_benchmark(settings.repo_root, results_dir=args.out_dir)
+        provider: LLMProviderName = args.llm_provider
+        model_label = args.model or default_model_for_provider(provider)
+        report = run_chaos_benchmark(
+            settings.repo_root,
+            results_dir=args.out_dir,
+            llm_factory=lambda: build_llm_adapter(
+                provider=provider, model=args.model, base_url=args.base_url
+            ),
+            model_name=model_label,
+        )
         print(
-            f"Chaos Eval ({report.total_scenarios} scenarios): "
+            f"Chaos Eval ({report.total_scenarios} scenarios, model={model_label}): "
             f"diag={report.diagnosis_accuracy:.1%} "
             f"fix={report.staging_verified_fix_rate:.1%} "
             f"false_fix={report.false_fix_rate:.1%} "
