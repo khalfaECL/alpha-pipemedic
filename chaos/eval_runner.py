@@ -5,6 +5,7 @@ import json
 import math
 import tempfile
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,7 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from chaos.injector import inject_fault, load_scenarios
+from pipemedic.adapters.base import LLMAdapter
 from pipemedic.adapters.duckdb_adapter import DuckDBAdapter
 from pipemedic.adapters.llm_adapter import ReplayLLMAdapter
 from pipemedic.data_gen import generate_patient_data
@@ -107,6 +109,8 @@ def _run_one(
     repo_root: Path,
     tracer: Any,
     work_root: Path,
+    llm_factory: Callable[[], LLMAdapter] | None = None,
+    model_name: str = "replay-ci-v1",
 ) -> tuple[ScenarioResult, list[str]]:
     sc_dir = work_root / sc.id
     inj_dir = sc_dir / "injected"
@@ -128,7 +132,7 @@ def _run_one(
         manifest_path=repo_root / "data_platform" / "target" / "manifest.json",
     )
     sandbox = SandboxActionService(warehouse=adapter, dialect="duckdb")
-    llm = ReplayLLMAdapter()
+    llm: LLMAdapter = llm_factory() if llm_factory is not None else ReplayLLMAdapter()
     dedup = DedupRegistry()
     graph = build_pipemedic_graph(readonly, sandbox, llm, dedup=dedup, run_staging_build=False)
 
@@ -171,9 +175,8 @@ def _run_one(
         false_fix = actual_outcome == "PR_READY"
 
     # Zero-PII check across every LLM payload seen during this scenario.
-    pii_leaked = any(
-        sentinel in payload for payload in llm.received_payloads for sentinel in sentinels
-    )
+    payloads: list[str] = list(getattr(llm, "received_payloads", []))
+    pii_leaked = any(sentinel in payload for payload in payloads for sentinel in sentinels)
 
     tools_used = ["get_lineage_root_cause", "get_odcs_contract", "get_redacted_table_stats"]
     if sc.expected_action == "AUTO-PATCH":
@@ -183,7 +186,7 @@ def _run_one(
         tracer,
         incident_id=trigger.incident_id,
         scenario_id=sc.id,
-        model_name="replay-ci-v1",
+        model_name=model_name,
         outcome=actual_outcome,
         root_cause_asset=str(res.get("root_cause_asset", "")),
         root_cause_column=str(res.get("root_cause_column", "")),
@@ -210,13 +213,15 @@ def _run_one(
             cost_usd=float(res.get("llm_cost_usd", 0.0)),
             attempts_used=int(res.get("attempts_used", 0)),
         ),
-        llm.received_payloads,
+        payloads,
     )
 
 
 def run_chaos_benchmark(
     repo_root: Path,
     results_dir: Path | None = None,
+    llm_factory: Callable[[], LLMAdapter] | None = None,
+    model_name: str = "replay-ci-v1",
 ) -> BenchmarkReport:
     """Execute all 12 scenarios, emit OTel GenAI JSONL traces, and score all 5 KPIs."""
     out_dir = results_dir or (repo_root / "chaos" / "results")
@@ -236,7 +241,16 @@ def run_chaos_benchmark(
 
         results: list[ScenarioResult] = []
         for sid in sorted(scenarios):
-            sr, _ = _run_one(scenarios[sid], clean_dir, sentinels, repo_root, tracer, work_root)
+            sr, _ = _run_one(
+                scenarios[sid],
+                clean_dir,
+                sentinels,
+                repo_root,
+                tracer,
+                work_root,
+                llm_factory=llm_factory,
+                model_name=model_name,
+            )
             results.append(sr)
 
     # Scan exported OTel JSONL spans for zero sentinel PII leaks too.
