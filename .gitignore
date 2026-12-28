@@ -39,6 +39,7 @@ htmlcov/
 data_platform/target/
 data_platform/dbt_packages/
 data_platform/logs/
+data_platform/generated_raw/
 **/profiles.yml
 !**/profiles.yml.example
 

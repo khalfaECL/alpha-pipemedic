@@ -1,0 +1,22 @@
+pipemedic_patient:
+  target: duckdb_local
+  outputs:
+    duckdb_local:
+      type: duckdb
+      path: "{{ env_var('PIPEMEDIC_DUCKDB_PATH', 'data_platform/pipemedic.duckdb') }}"
+      threads: 2
+      settings:
+        TimeZone: "UTC"
+    duckdb_staging:
+      type: duckdb
+      path: "{{ env_var('PIPEMEDIC_STAGING_DUCKDB_PATH', 'data_platform/pipemedic_staging.duckdb') }}"
+      threads: 2
+      settings:
+        TimeZone: "UTC"
+    bq_staging:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'replace-me') }}"
+      dataset: pipemedic_staging
+      location: EU
+      threads: 4

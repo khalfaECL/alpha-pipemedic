@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_erp_fx_rates
+    columns:
+      - name: rate_date
+        tests: [not_null]
+      - name: fx_rate
+        tests: [not_null]
+
+  - name: stg_erp_invoices
+    columns:
+      - name: invoice_id
+        tests: [unique, not_null]
+      - name: inv_total_eur
+        tests: [not_null]
+
+  - name: stg_crm_accounts
+    columns:
+      - name: account_id
+        tests: [unique, not_null]
+
+  - name: stg_crm_deals
+    columns:
+      - name: deal_id
+        tests: [unique, not_null]
+      - name: account_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm_accounts')
+                field: account_id
+      - name: stage
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['prospect', 'qualified', 'closed_won', 'closed_lost']
+
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_date
+        tests: [not_null]
+      - name: order_label
+        tests: [not_null]
+
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: qty
+        tests: [not_null]
