@@ -1,40 +1,39 @@
 # PipeMedic — Session Progress Log
 
-## Checkpoint: Sprint 1 Complete ("The Patient") — Verified Live on DuckDB
+## Checkpoint: Sprint 2 Complete ("The Brain & Hands") — Verified Locally
 
 **Date:** 2026-12-28  
-**Active Branch:** `feat/sprint-1-the-patient`
+**Active Branch:** `feat/sprint-2-agent-and-mcp`
 
-### Done — Sprint 1 ("The Patient")
-- [x] Python `3.12.16` + `uv 0.14.0` environment locked (`uv.lock`, `.venv`)
-- [x] Fixed `sqlglot` compatibility pin (`>=28.0,<30.34.0`) for `datacontract-cli 1.3.1` + added `datacontract-cli[duckdb]` extra
-- [x] Core package scaffold: [src/pipemedic/config.py](../src/pipemedic/config.py), [src/pipemedic/models.py](../src/pipemedic/models.py), [src/pipemedic/cli.py](../src/pipemedic/cli.py) (`pipemedic generate | load | lineage | inject`)
-- [x] Deterministic synthetic ERP / CRM / Orders generator ([src/pipemedic/data_gen.py](../src/pipemedic/data_gen.py)) + DuckDB loader ([src/pipemedic/warehouse.py](../src/pipemedic/warehouse.py))
-  - Seed `42`: `erp_fx_rates` (28), `erp_invoices` (162), `crm_accounts` (30), `crm_deals` (60), `orders` (180), `order_items` (370)
-  - Reconciled totals: `€412,820.00` orders == `€412,820.00` invoices, `$448,943.67` revenue USD
-  - Sentinel restricted PII embedded (`email`, `iban`) and logged in `baseline_metrics.json` for `C12` zero-leak assertions
-- [x] **6/6 `ODCS v3.2.0` contracts** validated live with `datacontract-cli` (`FAILED_CONTRACTS=0`): `erp_fx_rates`, `erp_invoices`, `crm_accounts`, `crm_deals`, `orders`, `order_items`
-- [x] **`dbt Core 1.12.8` Medallion project** (`raw` → `stg_*` → `int_*` → `fct_revenue`, `dim_accounts`, `mart_exec_kpis`) + 2 singular reconciliation tests → **`PASS=44 WARN=0 ERROR=0`**
-- [x] **`OpenLineage` JSONL emitter** ([src/pipemedic/lineage.py](../src/pipemedic/lineage.py)) with `sqlglot` column-level lineage facets → emitted 11 events
-- [x] **Fault Injector (`C01`–`C12`)** ([chaos/scenarios.yaml](../chaos/scenarios.yaml), [chaos/injector.py](../chaos/injector.py)) verified live (`C09` caught by `datacontract-cli`, `C11` caught by `recon_orders_vs_invoices_total`)
-- [x] `ruff check`: 0 issues | `mypy --strict`: 0 issues | `pytest`: 6 passed
+### Done — Sprint 2 ("The Brain & Hands")
+- [x] Installed `agent` extra (`langgraph 1.3.6`, `mcp 2.4.1` using v2 `MCPServer` API) and locked `uv.lock`
+- [x] Deterministic safety guardrails under `src/pipemedic/guardrails/`:
+  - [sql_guard.py](../src/pipemedic/guardrails/sql_guard.py): `sqlglot` AST allowlist (`SELECT`/`WITH`/`UNION` only; Jinja-safe preprocessing; blocks `DROP`, `DELETE`, `UPDATE`, `MERGE`, `TRUNCATE`, `EXPORT DATA`, multi-statement injections)
+  - [path_guard.py](../src/pipemedic/guardrails/path_guard.py): immutable path lock (`data_platform/models/**/*.sql` only; blocks `raw/`, `contracts/`, `tests/`, `schema.yml`, `infra/`, `.github/`, traversal)
+  - [pii_redactor.py](../src/pipemedic/guardrails/pii_redactor.py): loads `classification: restricted` columns from `ODCS v3.2.0` contracts, scrubs emails/IBANs, strips control chars, redacts indirect prompt-injection directives, wraps untrusted text
+  - [budgets.py](../src/pipemedic/guardrails/budgets.py): fail-closed `IncidentBudget` (`max_attempts = 2`, `$0.25` cap, `90 s` timeout, `1 GB` scan cap)
+- [x] Hexagonal adapters under `src/pipemedic/adapters/`:
+  - [base.py](../src/pipemedic/adapters/base.py): `WarehouseAdapter` & `LLMAdapter` `Protocol`s + typed Pydantic schemas
+  - [duckdb_adapter.py](../src/pipemedic/adapters/duckdb_adapter.py): PII-safe metadata/null/distinct stats, synthetic byte/EUR proxy cost check, isolated staging `dbt build`
+  - [llm_adapter.py](../src/pipemedic/adapters/llm_adapter.py): `ReplayLLMAdapter` covering `C01`–`C12` deterministically at `$0.00` CI cost (recording every received prompt for zero-leak assertions)
+- [x] Physically separated `mcp v2` `MCPServer` implementations under `src/pipemedic/mcp_servers/`:
+  - [read_only_server.py](../src/pipemedic/mcp_servers/read_only_server.py): `get_lineage_root_cause`, `get_odcs_contract`, `get_redacted_table_stats`, `get_dbt_manifest_summary`
+  - [sandbox_server.py](../src/pipemedic/mcp_servers/sandbox_server.py): `validate_sql_patch`, `estimate_query_cost`, `run_staging_dbt_build`, `prepare_pr_packet` (branch-locked to `pipemedic/<id>`, `auto_merge: False`)
+- [x] Bounded `LangGraph` HITL workflow under `src/pipemedic/graph/`:
+  - [state.py](../src/pipemedic/graph/state.py), [workflow.py](../src/pipemedic/graph/workflow.py): `triage_and_dedup` → `investigate` → `propose` → `verify` (bounded retry loop) → `interrupt()` → `emit_pr` / `emit_escalate`
+  - `DedupRegistry` collapses alert-storm duplicates into 1 active incident
+- [x] Test suite [tests/test_sprint2_agent.py](../tests/test_sprint2_agent.py) verified:
+  - `ruff check`: `All checks passed!`
+  - `mypy --strict`: `Success: no issues found in 22 source files`
+  - `pytest -v`: **`18 passed in 6.87s`** (Sprint 1 + Sprint 2)
 
-### Key Technical Decisions / Fixes Learned
-- **ODCS `v3.2.0` strict schema details** verified directly against `odcs-3.2.0.schema.json`:
-  - `enum` lives directly on the property as `[{ value: ... }]` (RFC 0033), not inside `logicalTypeOptions`.
-  - DuckDB server block requires `database:` (not `path:`).
-  - Owner metadata lives in `team: { name: ... }`, not `description.owner`.
-- **dbt DuckDB path portability:** `profiles.yml` uses `env_var('PIPEMEDIC_DUCKDB_PATH', 'data_platform/pipemedic.duckdb')` so commands work reliably from repo root and tests can swap staging DB paths.
-- **Generated CSVs** live in `data_platform/generated_raw/` (gitignored) instead of `seeds/` so `dbt build` never loads duplicate `main.*` seed tables.
+### Key Technical Notes
+- `mcp 2.4.1` renamed `FastMCP` → `MCPServer` (`from mcp.server.mcpserver import MCPServer`); both MCP servers are built natively on the v2 API.
+- Minor `langgraph 1.3` warning observed regarding `allowed_msgpack_modules` for `IncidentTrigger` inside checkpoints; harmless for dev, worth registering explicitly or storing dict payloads in Sprint 3 when moving to SQLite/Postgres persistence.
 
-### Environment Notes
-- VS Code default terminal is `Command Prompt` (`cmd.exe`) and `python.defaultInterpreterPath` pointed to `Python310`; select `.venv\Scripts\python.exe` inside VS Code when running tests/linters.
-
-### Next Step: Sprint 2 — "The Brain & Hands"
-1. Commit, push `feat/sprint-1-the-patient`, open PR and merge into `main`.
-2. Create branch `feat/sprint-2-agent-and-mcp`.
-3. Install `agent` extra (`uv sync --extra dev --extra dbt --extra agent`).
-4. Build `src/pipemedic/guardrails/` (`sqlglot` AST allowlist, immutable path lock, PII redactor, budget tracker).
-5. Build `src/pipemedic/adapters/` (`DuckDBAdapter` + mock/replay & live `LLMAdapter`).
-6. Build physically separated **Read-Only Investigation MCP** and **Sandbox / Action MCP** servers.
-7. Build bounded `LangGraph` workflow with alert-storm dedup, `max_attempts = 2`, fail-closed `ESCALATE`, and HITL `interrupt()` + GitHub PR creation flow.
+### Next Step: Sprint 3 — "The Proof"
+1. Commit & push `feat/sprint-2-agent-and-mcp`, open PR & merge into `main`, then create `feat/sprint-3-evals-and-otel`.
+2. Install `otel` extra (`uv sync --extra dev --extra dbt --extra agent --extra otel`).
+3. Build `src/pipemedic/observability/` (`OpenTelemetry GenAI` semantic spans `gen_ai.*`, `invoke_agent`, `execute_tool` → JSONL sink / optional `Langfuse`).
+4. Build `chaos/eval_runner.py` running all 12 scenarios (`C01`–`C12`) and scoring all 5 KPIs (`diagnosis %`, `staging-verified fix %`, `false-fix %`, `P95 MTTR`, `$/incident`) plus zero-PII trace assertion.
+5. Add `.github/workflows/ci.yml` (lint, mypy, DuckDB dbt CI, eval regression gate).
