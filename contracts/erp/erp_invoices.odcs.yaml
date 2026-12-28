@@ -1,0 +1,64 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:erp:erp_invoices
+name: ERP Invoices
+version: 1.0.0
+status: active
+domain: finance
+description:
+  purpose: B2B customer invoices issued by the ERP system for completed orders.
+team:
+  name: erp-finance-platform
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: erp_invoices
+    physicalName: erp_invoices
+    physicalType: table
+    description: One row per issued ERP invoice.
+    properties:
+      - name: invoice_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        primaryKeyPosition: 1
+      - name: order_id
+        logicalType: string
+        required: true
+      - name: account_id
+        logicalType: string
+        required: true
+      - name: invoice_date
+        logicalType: date
+        required: true
+      - name: currency
+        logicalType: string
+        required: true
+        enum:
+          - value: EUR
+      - name: inv_total_eur
+        logicalType: number
+        required: true
+        quality:
+          - type: sql
+            description: Invoice total in EUR must be non-negative
+            query: "SELECT COUNT(*) FROM erp_invoices WHERE inv_total_eur < 0"
+            mustBe: 0
+      - name: status
+        logicalType: string
+        required: true
+        enum:
+          - value: issued
+          - value: paid
+          - value: void
+      - name: ingested_at
+        logicalType: timestamp
+        required: true
+slaProperties:
+  - property: freshness
+    value: "24"
+    unit: hours

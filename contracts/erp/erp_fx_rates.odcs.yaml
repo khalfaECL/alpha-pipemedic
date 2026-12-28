@@ -1,0 +1,65 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:erp:erp_fx_rates
+name: ERP FX Rates
+version: 1.0.0
+status: active
+domain: finance
+description:
+  purpose: Daily EUR to USD and GBP foreign exchange reference rates from ERP/ECB feed.
+team:
+  name: erp-finance-platform
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: erp_fx_rates
+    physicalName: erp_fx_rates
+    physicalType: table
+    description: One row per rate_date and currency pair.
+    properties:
+      - name: rate_date
+        logicalType: date
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 1
+        quality:
+          - type: sql
+            description: rate_date must follow strict ISO YYYY-MM-DD format
+            query: "SELECT COUNT(*) FROM erp_fx_rates WHERE TRY_CAST(rate_date AS DATE) IS NULL"
+            mustBe: 0
+      - name: from_currency
+        logicalType: string
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 2
+        enum:
+          - value: EUR
+      - name: to_currency
+        logicalType: string
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 3
+        enum:
+          - value: USD
+          - value: GBP
+      - name: fx_rate
+        logicalType: number
+        required: true
+        quality:
+          - type: sql
+            description: Exchange rate must be strictly positive
+            query: "SELECT COUNT(*) FROM erp_fx_rates WHERE fx_rate <= 0"
+            mustBe: 0
+      - name: source_system
+        logicalType: string
+        required: true
+      - name: ingested_at
+        logicalType: timestamp
+        required: true
+slaProperties:
+  - property: freshness
+    value: "24"
+    unit: hours

@@ -1,0 +1,57 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:crm:crm_deals
+name: CRM Deals
+version: 1.0.0
+status: active
+domain: commercial
+description:
+  purpose: Sales pipeline opportunities associated with CRM accounts.
+team:
+  name: crm-revops-team
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: crm_deals
+    physicalName: crm_deals
+    physicalType: table
+    description: One row per sales opportunity.
+    properties:
+      - name: deal_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        primaryKeyPosition: 1
+      - name: account_id
+        logicalType: string
+        required: true
+      - name: stage
+        logicalType: string
+        required: true
+        enum:
+          - value: prospect
+          - value: qualified
+          - value: closed_won
+          - value: closed_lost
+      - name: deal_amount
+        logicalType: number
+        required: true
+        quality:
+          - type: sql
+            description: Deal amount must be non-negative
+            query: "SELECT COUNT(*) FROM crm_deals WHERE TRY_CAST(deal_amount AS DECIMAL(18, 2)) < 0"
+            mustBe: 0
+      - name: close_date
+        logicalType: date
+        required: true
+      - name: updated_at
+        logicalType: timestamp
+        required: true
+slaProperties:
+  - property: freshness
+    value: "24"
+    unit: hours

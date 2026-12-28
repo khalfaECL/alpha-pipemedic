@@ -1,0 +1,61 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:pipemedic:contract:app:orders
+name: Transactional App Orders
+version: 1.0.0
+status: active
+domain: ecommerce
+description:
+  purpose: Customer order headers emitted by the transactional SaaS/e-commerce application.
+team:
+  name: app-checkout-team
+servers:
+  - server: local_duckdb
+    type: duckdb
+    database: data_platform/pipemedic.duckdb
+    schema: raw
+schema:
+  - name: orders
+    physicalName: orders
+    physicalType: table
+    description: One row per customer order.
+    properties:
+      - name: order_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        primaryKeyPosition: 1
+      - name: account_id
+        logicalType: string
+        required: true
+      - name: order_ts
+        logicalType: timestamp
+        required: true
+      - name: currency
+        logicalType: string
+        required: true
+        enum:
+          - value: EUR
+      - name: order_total_eur
+        logicalType: number
+        required: true
+        quality:
+          - type: sql
+            description: Order total must be non-negative
+            query: "SELECT COUNT(*) FROM orders WHERE order_total_eur < 0"
+            mustBe: 0
+      - name: promo_code
+        logicalType: string
+        required: false
+      - name: status
+        logicalType: string
+        required: true
+        enum:
+          - value: completed
+          - value: pending
+          - value: cancelled
+slaProperties:
+  - property: freshness
+    value: "12"
+    unit: hours

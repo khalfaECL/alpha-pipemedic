@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Upstream synthetic ERP, CRM, and Transactional App tables governed by ODCS v3.2.0 contracts.
+    tables:
+      - name: erp_fx_rates
+      - name: erp_invoices
+      - name: crm_accounts
+      - name: crm_deals
+      - name: orders
+      - name: order_items

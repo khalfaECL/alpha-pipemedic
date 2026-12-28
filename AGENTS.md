@@ -69,6 +69,6 @@ ui/ (thin operator dashboard — ONLY after core works)
 - **Sprint 5:** "Production Cloud" — `Terraform` GCP deploy + CI/CD + architecture diagram + 2–3 min demo video + README + pitch deck.
 
 ## 5. Session State Tracking
-- Current checkpoint: **Sprint 0 complete — ready for PR review & merge (`docs/sprint-0-foundation` → `main`)**. Read `docs/progress.md` first when starting the next session.
-- Next milestone: **Sprint 1 ("The Patient")** — install `uv` + Python `3.12`, generate `uv.lock`, then build deterministic ERP/CRM/Orders generator, 6 `ODCS v3.2.0` contracts, `dbt Core` on `DuckDB`, JSONL `OpenLineage`, and Fault Injector CLI (`C01`–`C12`).
+- Current checkpoint: **Sprint 1 complete ("The Patient") — verified live on `DuckDB` (`feat/sprint-1-the-patient`)**. Read `docs/progress.md` first when starting the next session.
+- Next milestone: **Sprint 2 ("The Brain & Hands")** — merge `feat/sprint-1-the-patient` → `main`, install `--extra agent`, then build guardrails (`sqlglot` AST allowlist, PII redactor, path lock), Read-Only & Sandbox MCP servers, `DuckDBAdapter` + pluggable `LLMAdapter`, and bounded `LangGraph` HITL workflow.
 - Keep `docs/progress.md` updated at the end of each milestone with: done, decisions made, blockers, and next step.
