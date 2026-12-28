@@ -10,6 +10,12 @@ from pipemedic.adapters.base import (
 )
 from pipemedic.adapters.bigquery_adapter import BigQueryAdapter
 from pipemedic.adapters.duckdb_adapter import DuckDBAdapter
+from pipemedic.adapters.live_llm_adapter import (
+    LiveLLMAdapter,
+    LLMProviderName,
+    build_llm_adapter,
+    default_model_for_provider,
+)
 from pipemedic.adapters.llm_adapter import ReplayLLMAdapter
 
 __all__ = [
@@ -20,7 +26,11 @@ __all__ = [
     "DuckDBAdapter",
     "LLMAdapter",
     "LLMDecision",
+    "LLMProviderName",
+    "LiveLLMAdapter",
     "ReplayLLMAdapter",
     "TableStats",
     "WarehouseAdapter",
+    "build_llm_adapter",
+    "default_model_for_provider",
 ]
