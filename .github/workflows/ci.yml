@@ -25,7 +25,7 @@ jobs:
           uv sync --frozen --extra dev --extra dbt --extra agent --extra otel
 
       - name: Lint with ruff
-        run: uv run ruff check src chaos tests
+        run: uv run ruff check src chaos ui tests
 
       - name: Typecheck with mypy (strict)
         run: uv run mypy
