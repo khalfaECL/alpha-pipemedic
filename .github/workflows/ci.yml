@@ -1,0 +1,45 @@
+name: PipeMedic CI
+
+on:
+  push:
+    branches: [main, "feat/**", "docs/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12 and sync dependencies
+        run: |
+          uv python install 3.12
+          uv sync --frozen --extra dev --extra dbt --extra agent --extra otel
+
+      - name: Lint with ruff
+        run: uv run ruff check src chaos tests
+
+      - name: Typecheck with mypy (strict)
+        run: uv run mypy
+
+      - name: Run unit and security tests
+        run: uv run pytest -v
+
+      - name: Build local DuckDB patient and run dbt tests
+        run: |
+          cp data_platform/profiles.yml.example data_platform/profiles.yml
+          uv run pipemedic generate
+          uv run pipemedic load
+          uv run dbt build --project-dir data_platform --profiles-dir data_platform
+          uv run pipemedic lineage
+
+      - name: Run 12-scenario Chaos Benchmark regression gate
+        run: uv run pipemedic eval --fail-on-gate
