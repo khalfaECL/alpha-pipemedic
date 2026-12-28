@@ -150,9 +150,10 @@ resource "google_pubsub_subscription_iam_member" "runner_pubsub_subscriber" {
 
 # --- Cloud Run v2 Service (scale-to-zero for near-zero demo cost) ---
 resource "google_cloud_run_v2_service" "cockpit" {
-  name     = "pipemedic-cockpit"
-  location = var.region
-  labels   = var.labels
+  name                = "pipemedic-cockpit"
+  location            = var.region
+  deletion_protection = false
+  labels              = var.labels
 
   template {
     service_account = google_service_account.runner.email
